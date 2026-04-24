@@ -1,0 +1,122 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Python Lab</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/brython/3.11.2/brython.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/brython/3.11.2/brython_stdlib.min.js"></script>
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .workspace {
+            width: 90%;
+            max-width: 1000px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .header {
+            text-align: left;
+            border-bottom: 2px solid #30363d;
+            padding-bottom: 10px;
+            width: 100%;
+        }
+
+        .header h1 { color: #58a6ff; margin: 0; }
+
+        textarea {
+            width: 100%;
+            height: 350px;
+            background-color: #161b22;
+            color: #aff5b4; /* Nice green for your typing */
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 20px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 18px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        textarea:focus { border-color: #58a6ff; box-shadow: 0 0 10px rgba(88,166,255,0.2); }
+
+        .controls { display: flex; justify-content: space-between; align-items: center; }
+
+        button {
+            background-color: #238636;
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover { background-color: #2ea043; }
+
+        #output {
+            width: 100%;
+            min-height: 150px;
+            background-color: #000;
+            color: #ffffff;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            border-left: 5px solid #58a6ff;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body onload="brython()">
+
+    <div class="workspace">
+        <div class="header">
+            <h1>✍️ Write Your Python Code</h1>
+            <p>Type your variables, loops, and logic below.</p>
+        </div>
+
+        <textarea id="user-code" placeholder="# Start typing your Python code here..."></textarea>
+
+        <div class="controls">
+            <span>Status: <b style="color: #58a6ff;">Ready to Code</b></span>
+            <button id="run-btn">Execute Code ▶</button>
+        </div>
+
+        <div id="output">Output will appear here...</div>
+    </div>
+
+    <script type="text/python">
+        from browser import document, window
+        import sys
+
+        def run_it(ev):
+            document["output"].text = ""
+            code = document["user-code"].value
+            
+            class Redirect:
+                def write(self, s): document["output"].text += str(s)
+            
+            sys.stdout = Redirect()
+            
+            def py_input(m=""): return window.prompt(m)
+
+            try:
+                exec(code, {"print": print, "input": py_input, "range": range, "int": int, "str": str})
+            except Exception as e:
+                print(f"Error: {e}")
+
+        document["run-btn"].bind("click", run_it)
+    </script>
+</body>
+</html>
